@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MENU — Моя кулинарная книга</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f3ed;color:#302c28;font-family:Georgia,serif}
+header{text-align:center;padding:35px 15px 20px}
+h1{font-size:38px;letter-spacing:7px;margin:0}
+header p{font-size:12px;letter-spacing:3px;color:#8b8177}
+main{max-width:850px;margin:auto;padding:18px}
+input,select,textarea,button{font:inherit;padding:12px;border:1px solid #d8cec2;border-radius:5px;background:#fff;color:#302c28;width:100%;margin:5px 0}
+button{cursor:pointer;background:#51463d;color:white;border:0}
+.categories,.recipes{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.category{background:#e9e1d7;padding:25px 10px;text-align:center;cursor:pointer;border-radius:5px}
+.category b{display:block;font-size:19px;margin-bottom:5px}
+.category span{font-size:12px;color:#756b62}
+.recipes{margin-top:15px}
+.recipe{background:white;border-radius:5px;overflow:hidden;cursor:pointer}
+.recipe img{width:100%;height:145px;object-fit:cover;background:#e5ded5}
+.recipe div{padding:10px;font-size:17px}
+.hidden{display:none}
+.back{background:#8c7c6d;margin:10px 0}
+#details img{width:100%;max-height:300px;object-fit:cover}
+h2{font-size:25px}
+.small{font-size:13px;color:#81776d}
+</style>
+</head>
+<body>
+<header>
+<h1>MENU</h1>
+<p>МОЯ КУЛИНАРНАЯ КНИГА</p>
+</header>
+<main>
+<section id="home">
+<input id="search" placeholder="Поиск рецептов..." oninput="searchRecipes()">
+<h2>Категории</h2>
+<div class="categories" id="categories"></div>
+<button onclick="showAdd()">＋ Добавить рецепт</button>
+</section>
+<section id="catalog" class="hidden">
+<button class="back" onclick="goHome()">← Назад</button>
+<h2 id="catTitle"></h2>
+<div class="recipes" id="recipeList"></div>
+</section>
+<section id="details" class="hidden">
+<button class="back" onclick="goHome()">← Назад</button>
+<div id="detailContent"></div>
+</section>
+<section id="add" class="hidden">
+<button class="back" onclick="goHome()">← Назад</button>
+<h2>Новый рецепт</h2>
+<input id="rname" placeholder="Название блюда">
+<select id="rcat">
+<option>Основные блюда</option><option>Десерты</option>
+<option>Завтраки</option><option>Салаты</option>
+<option>Закуски</option><option>Супы</option>
+<option>Гарниры</option><option>Напитки</option>
+</select>
+<input id="rtime" placeholder="Время приготовления">
+<input id="rphoto" type="file" accept="image/*">
+<textarea id="ring" placeholder="Ингредиенты (каждый с новой строки)"></textarea>
+<textarea id="rsteps" placeholder="Приготовление"></textarea>
+<button onclick="saveRecipe()">Сохранить рецепт</button>
+</section>
+</main>
+<script>
+const cats=["Основные блюда","Десерты","Завтраки","Салаты","Закуски","Супы","Гарниры","Напитки"];
+let recipes=JSON.parse(localStorage.getItem("menuRecipes")||"[]");
+let current="";
+function show(id){
+["home","catalog","details","add"].forEach(x=>document.getElementById(x).classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+}
+function drawCats(){
+document.getElementById("categories").innerHTML=cats.map(c=>`<div class="category" onclick="openCat('${c}')"><b>${c}</b><span>Открыть раздел →</span></div>`).join("");
+}
+function openCat(c){
+current=c;show("catalog");document.getElementById("catTitle").textContent=c;drawRecipes(recipes.filter(r=>r.cat===c));
+}
+function drawRecipes(list){
+document.getElementById("recipeList").innerHTML=list.length?list.map(r=>`<div class="recipe" onclick="details(${recipes.indexOf(r)})"><img src="${r.photo||''}"><div>${r.name}</div></div>`).join(""):"<p>Пока здесь нет рецептов.</p>";
+}
+function details(i){
+let r=recipes[i];show("details");
+document.getElementById("detailContent").innerHTML=`<img src="${r.photo||''}"><h2>${r.name}</h2><p class="small">${r.time||""}</p><h3>Ингредиенты</h3><p>${r.ing.replace(/</g,"&lt;").replace(/\n/g,"<br>")}</p><h3>Приготовление</h3><p>${r.steps.replace(/</g,"&lt;").replace(/\n/g,"<br>")}</p>`;
+}
+function showAdd(){show("add")}
+function saveRecipe(){
+let name=document.getElementById("rname").value.trim();
+if(!name){alert("Введи название блюда");return}
+let file=document.getElementById("rphoto").files[0];
+let finish=photo=>{
+recipes.push({name,cat:document.getElementById("rcat").value,time:document.getElementById("rtime").value,photo,ing:document.getElementById("ring").value,steps:document.getElementById("rsteps").value});
+localStorage.setItem("menuRecipes",JSON.stringify(recipes));
+document.querySelectorAll("#add input,#add textarea").forEach(e=>e.value="");
+openCat(recipes[recipes.length-1].cat);
+};
+if(file){let reader=new FileReader();reader.onload=()=>finish(reader.result);reader.readAsDataURL(file)}else finish("");
+}
+function searchRecipes(){
+let q=document.getElementById("search").value.toLowerCase();
+if(!q){goHome();return}
+show("catalog");document.getElementById("catTitle").textContent="Результаты поиска";
+drawRecipes(recipes.filter(r=>r.name.toLowerCase().includes(q)||r.cat.toLowerCase().includes(q)));
+}
+function goHome(){show("home");document.getElementById("search").value=""}
+drawCats();
+</script>
+</body>
+</html>
