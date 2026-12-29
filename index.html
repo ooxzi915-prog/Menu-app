@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MENU — Моя кулинарная книга</title>
+<title>MENU — Моя кулінарна книга</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f7f3ed;color:#302c28;font-family:Georgia,serif}
@@ -34,14 +34,14 @@ h2{font-size:25px}
 <body>
 <header>
 <h1>MENU</h1>
-<p>МОЯ КУЛИНАРНАЯ КНИГА</p>
+<p>МОЯ КУЛІНАРНА КНИГА</p>
 </header>
 <main>
 <section id="home">
-<input id="search" placeholder="Поиск рецептов..." oninput="searchRecipes()">
-<h2>Категории</h2>
+<input id="search" placeholder="Пошук рецептів..." oninput="searchRecipes()">
+<h2>Категорії</h2>
 <div class="categories" id="categories"></div>
-<button onclick="showAdd()">＋ Добавить рецепт</button>
+<button onclick="showAdd()">＋ Добавити рецепт</button>
 </section>
 
 <section id="catalog" class="hidden">
@@ -58,21 +58,21 @@ h2{font-size:25px}
 
 <section id="add" class="hidden">
 <button class="back" onclick="backToCatalog()">← Назад</button>
-<h2 id="formTitle">Новый рецепт</h2>
-<input id="rname" placeholder="Название блюда">
+<h2 id="formTitle">Новий рецепт</h2>
+<input id="rname" placeholder="Назва страви">
 <select id="rcat" onchange="updateSubSelect()"></select>
 <select id="rsub"></select>
-<input id="rtime" placeholder="Время приготовления (необязательно)">
+<input id="rtime" placeholder="Час приготування (необов'язково)">
 <input id="rphoto" type="file" accept="image/*">
-<textarea id="ring" placeholder="Ингредиенты (каждый с новой строки)"></textarea>
-<textarea id="rsteps" placeholder="Приготовление"></textarea>
-<button onclick="saveRecipe()">Сохранить рецепт</button>
+<textarea id="ring" placeholder="Інгредієнти (кожен з нового рядка)"></textarea>
+<textarea id="rsteps" placeholder="Приготування"></textarea>
+<button onclick="saveRecipe()">Зберегти рецепт</button>
 </section>
 </main>
 
 <script>
-const cats=["Основные блюда","Десерты","Завтраки","Салаты","Закуски","Супы","Гарниры","Напитки"];
-const dessertSubs=["Торты","Брауни","Блинчики","Печенье","Пироги","Кексы","Другие десерты"];
+const cats=["Основні страви","Десерти","Сніданки","Салати","Закуски","Супи","Гарніри","Напої"];
+const dessertSubs=["Торти","Брауні","Млинці","Печиво","Пироги","Кекси","Інші десерти"];
 let recipes=JSON.parse(localStorage.getItem("menuRecipes")||"[]");
 let currentCat="";
 let currentSub="";
@@ -94,7 +94,7 @@ currentCat=c;currentSub="";
 show("catalog");
 document.getElementById("catTitle").textContent=c;
 document.getElementById("subcategories").innerHTML="";
-if(c==="Десерты"){
+if(c==="Десерти"){
 document.getElementById("subcategories").innerHTML=dessertSubs.map(s=>`<div class="category" onclick="openSub('${s}')"><b>${s}</b><span>Открыть →</span></div>`).join("");
 document.getElementById("recipeList").innerHTML="";
 }else{
@@ -105,7 +105,7 @@ function openSub(s){
 currentSub=s;
 document.getElementById("catTitle").textContent=s;
 document.getElementById("subcategories").innerHTML="";
-drawRecipes(recipes.map((r,i)=>({...r,_i:i})).filter(r=>r.cat==="Десерты"&&(r.sub||"Другие десерты")===s));
+drawRecipes(recipes.map((r,i)=>({...r,_i:i})).filter(r=>r.cat==="Десерти"&&(r.sub||"Інші десерти")===s));
 }
 function drawRecipes(list){
 document.getElementById("recipeList").innerHTML=list.length?list.map(r=>`<div class="recipe" onclick="details(${r._i})"><img src="${r.photo||''}"><div>${escapeHTML(r.name)}</div></div>`).join(""):"<p>Пока здесь нет рецептов.</p>";
@@ -118,44 +118,44 @@ document.getElementById("detailContent").innerHTML=`
 <img src="${r.photo||''}">
 <h2>${escapeHTML(r.name)}</h2>
 <p class="small">${escapeHTML(r.time)}</p>
-<h3>Ингредиенты</h3>
+<h3>Інгредієнти</h3>
 <p>${escapeHTML(r.ing).replace(/\n/g,"<br>")}</p>
-<h3>Приготовление</h3>
+<h3>Приготування</h3>
 <p>${escapeHTML(r.steps).replace(/\n/g,"<br>")}</p>
 <div class="actions">
-<button onclick="editRecipe()">Редактировать</button>
-<button class="delete" onclick="deleteRecipe()">Удалить</button>
+<button onclick="editRecipe()">Редагувати</button>
+<button class="delete" onclick="deleteRecipe()">Видалити</button>
 </div>`;
 }
 function updateSubSelect(){
 let cat=document.getElementById("rcat").value;
 let select=document.getElementById("rsub");
 select.innerHTML="";
-if(cat==="Десерты"){
+if(cat==="Десерти"){
 dessertSubs.forEach(s=>select.add(new Option(s,s)));
 select.classList.remove("hidden");
 }else{
-select.add(new Option("Без подкатегории",""));
+select.add(new Option("Без підкатегорії",""));
 select.classList.add("hidden");
 }
 }
 function showAdd(){
 editingIndex=-1;
-document.getElementById("formTitle").textContent="Новый рецепт";
+document.getElementById("formTitle").textContent="Новий рецепт";
 document.getElementById("rname").value="";
 document.getElementById("rtime").value="";
 document.getElementById("rphoto").value="";
 document.getElementById("ring").value="";
 document.getElementById("rsteps").value="";
 document.getElementById("rcat").innerHTML=cats.map(c=>`<option>${c}</option>`).join("");
-document.getElementById("rcat").value=currentCat||"Основные блюда";
+document.getElementById("rcat").value=currentCat||"Основні страви";
 updateSubSelect();
 show("add");
 }
 function editRecipe(){
 let r=recipes[detailIndex];
 editingIndex=detailIndex;
-document.getElementById("formTitle").textContent="Редактировать рецепт";
+document.getElementById("formTitle").textContent="Редагувати рецепт";
 document.getElementById("rname").value=r.name;
 document.getElementById("rtime").value=r.time||"";
 document.getElementById("rphoto").value="";
@@ -164,19 +164,19 @@ document.getElementById("rsteps").value=r.steps;
 document.getElementById("rcat").innerHTML=cats.map(c=>`<option>${c}</option>`).join("");
 document.getElementById("rcat").value=r.cat;
 updateSubSelect();
-if(r.cat==="Десерты")document.getElementById("rsub").value=r.sub||"Другие десерты";
+if(r.cat==="Десерти")document.getElementById("rsub").value=r.sub||"Інші десерти";
 show("add");
 }
 function saveRecipe(){
 let name=document.getElementById("rname").value.trim();
-if(!name){alert("Введи название блюда");return}
+if(!name){alert("введіть назву страви");return}
 let file=document.getElementById("rphoto").files[0];
 let old=editingIndex>=0?recipes[editingIndex]:null;
 let finish=photo=>{
 let cat=document.getElementById("rcat").value;
 let recipe={
 name,cat,
-sub:cat==="Десерты"?document.getElementById("rsub").value:"",
+sub:cat==="Десерти"?document.getElementById("rsub").value:"",
 time:document.getElementById("rtime").value,
 photo:photo||(old?old.photo:""),
 ing:document.getElementById("ring").value,
@@ -187,7 +187,7 @@ else recipes.push(recipe);
 localStorage.setItem("menuRecipes",JSON.stringify(recipes));
 editingIndex=-1;
 openCat(cat);
-if(cat==="Десерты")openSub(recipe.sub);
+if(cat==="Десерти")openSub(recipe.sub);
 };
 if(file){
 let reader=new FileReader();
@@ -196,14 +196,14 @@ reader.readAsDataURL(file);
 }else finish("");
 }
 function deleteRecipe(){
-if(!confirm("Удалить этот рецепт?"))return;
+if(!confirm("Видалити цей рецепт?"))return;
 recipes.splice(detailIndex,1);
 localStorage.setItem("menuRecipes",JSON.stringify(recipes));
 openCat(currentCat);
-if(currentCat==="Десерты"&&currentSub)openSub(currentSub);
+if(currentCat==="Десерти"&&currentSub)openSub(currentSub);
 }
 function backToCatalog(){
-if(currentCat==="Десерты"&&currentSub)openSub(currentSub);
+if(currentCat==="Десерти"&&currentSub)openSub(currentSub);
 else if(currentCat)openCat(currentCat);
 else goHome();
 }
@@ -211,7 +211,7 @@ function searchRecipes(){
 let q=document.getElementById("search").value.toLowerCase();
 if(!q){goHome();return}
 show("catalog");
-document.getElementById("catTitle").textContent="Результаты поиска";
+document.getElementById("catTitle").textContent="Результати пошуку";
 document.getElementById("subcategories").innerHTML="";
 drawRecipes(recipes.map((r,i)=>({...r,_i:i})).filter(r=>(r.name+" "+r.cat+" "+(r.sub||"")).toLowerCase().includes(q)));
 }
